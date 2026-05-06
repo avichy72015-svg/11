@@ -34,6 +34,9 @@ body {
 header {
     padding: 24px 32px 12px;
     text-align: center;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 }
 
 header h1 {
@@ -42,10 +45,128 @@ header h1 {
     letter-spacing: 0.08em;
 }
 
-header p {
-    margin: 0;
+#userPanel {
+    display: none;
+    align-items: center;
+    gap: 16px;
+}
+
+#userInfo {
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+#logoutBtn {
+    cursor: pointer;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 16px;
+    background: rgba(255,255,255,0.1);
+    color: #f0f0ff;
+    font-size: 0.9rem;
+    transition: background 0.2s ease;
+}
+
+#logoutBtn:hover {
+    background: rgba(255,255,255,0.2);
+}
+
+#authSection {
+    padding: 0 32px 32px;
+}
+
+.auth-container {
+    max-width: 400px;
+    margin: 0 auto;
+    background: rgba(17,20,44,0.9);
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.08);
+    overflow: hidden;
+}
+
+.auth-tabs {
+    display: flex;
+}
+
+.auth-tabs button {
+    flex: 1;
+    padding: 16px;
+    border: none;
+    background: rgba(255,255,255,0.05);
     color: #cdcdff;
     font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.auth-tabs button.active {
+    background: rgba(122,184,255,0.2);
+    color: #f0f0ff;
+}
+
+.auth-form {
+    padding: 32px;
+}
+
+.auth-form h2 {
+    margin: 0 0 24px;
+    text-align: center;
+    font-size: 1.8rem;
+}
+
+.auth-form input {
+    width: 100%;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 10px;
+    background: rgba(255,255,255,0.05);
+    color: #f0f0ff;
+    font-size: 1rem;
+    box-sizing: border-box;
+}
+
+.auth-form input::placeholder {
+    color: #aaa;
+}
+
+.auth-form button {
+    width: 100%;
+    cursor: pointer;
+    border: none;
+    border-radius: 10px;
+    padding: 14px;
+    background: linear-gradient(135deg, #5f8cff, #2b70ff);
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 16px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.auth-form button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(47, 114, 255, 0.3);
+}
+
+.error {
+    color: #ff6b6b;
+    margin: 0;
+    font-size: 0.9rem;
+    text-align: center;
+}
+
+.hidden {
+    display: none;
+}
+
+#gameSection {
+    display: none;
+}
+
+#gameSection:not(.hidden) {
+    display: block;
 }
 
 main {
