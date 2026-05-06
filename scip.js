@@ -8,16 +8,17 @@ const GAME_WIDTH = canvas.width;
 const GAME_HEIGHT = canvas.height;
 
 let gameState = {
-    playerY: GAME_HEIGHT - 110,
+    playerY: GAME_HEIGHT - 200,
     playerVY: 0,
-    onGround: true,
-    obstacles: [],
+    onGround: false,
+    platforms: [],
     score: 0,
-    speed: 1,
+    speed: 0.8,
     frame: 0,
     running: true,
     lastSpawn: 0,
     bestScore: 0,
+    currentPlatform: null,
 };
 
 const player = {
@@ -25,55 +26,73 @@ const player = {
     height: 72,
     x: 120,
     color: "#72e3ff",
-    jumpForce: -16,
-    gravity: 0.85,
+    jumpForce: -18,
+    gravity: 0.6,
 };
 
 function resetGame() {
-    gameState.playerY = GAME_HEIGHT - 110;
+    gameState.playerY = GAME_HEIGHT - 200;
     gameState.playerVY = 0;
-    gameState.onGround = true;
-    gameState.obstacles = [];
+    gameState.onGround = false;
+    gameState.platforms = [];
     gameState.score = 0;
-    gameState.speed = 1;
+    gameState.speed = 0.8;
     gameState.frame = 0;
     gameState.running = true;
     gameState.lastSpawn = 0;
     scoreValue.textContent = gameState.score;
     speedValue.textContent = gameState.speed.toFixed(1);
+    spawnInitialPlatforms();
 }
 
-function spawnObstacle() {
-    const height = 40 + Math.random() * 60;
-    const width = 36 + Math.random() * 40;
-    const obstacle = {
-        x: GAME_WIDTH + 40,
-        y: GAME_HEIGHT - 86 - height,
-        width,
-        height,
-        color: "#ff6b6b",
+function spawnInitialPlatforms() {
+    const initialPlatform = {
+        x: 50,
+        y: GAME_HEIGHT - 150,
+        width: 200,
+        height: 40,
+        color: "#4a90e2",
     };
-    gameState.obstacles.push(obstacle);
+    gameState.platforms.push(initialPlatform);
+    gameState.currentPlatform = initialPlatform;
+}
+
+function spawnPlatform() {
+    const lastPlatform = gameState.platforms[gameState.platforms.length - 1];
+    const gap = 150 + Math.random() * 100;
+    const heightDiff = -30 + Math.random() * 60;
+    const newY = Math.max(100, Math.min(GAME_HEIGHT - 200, lastPlatform.y + heightDiff));
+    const width = 120 + Math.random() * 80;
+    const platform = {
+        x: lastPlatform.x + lastPlatform.width + gap,
+        y: newY,
+        width,
+        height: 40,
+        color: "#4a90e2",
+    };
+    gameState.platforms.push(platform);
 }
 
 function drawBackground() {
     const gradient = ctx.createLinearGradient(0, 0, 0, GAME_HEIGHT);
-    gradient.addColorStop(0, "#0a1228");
-    gradient.addColorStop(0.55, "#0c1837");
-    gradient.addColorStop(1, "#060814");
+    gradient.addColorStop(0, "#1a1a2e");
+    gradient.addColorStop(0.55, "#16213e");
+    gradient.addColorStop(1, "#0f0f23");
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
 
-    ctx.fillStyle = "rgba(255,255,255,0.04)";
-    for (let i = 0; i < 22; i++) {
-        const dash = 6 + (i % 2) * 4;
-        ctx.fillRect(80 + i * 40, GAME_HEIGHT - 50, dash, 3);
+    // City skyline
+    ctx.fillStyle = "rgba(255,255,255,0.06)";
+    for (let i = 0; i < 15; i++) {
+        const height = 60 + Math.random() * 100;
+        ctx.fillRect(50 + i * 60, GAME_HEIGHT - height, 40, height);
     }
 
-    ctx.fillStyle = "rgba(106, 148, 255, 0.16)";
-    for (let i = 0; i < 6; i++) {
+    // Stars
+    ctx.fillStyle = "rgba(255,255,255,0.8)";
+    for (let i = 0; i < 20; i++) {
         ctx.beginPath();
-        ctx.arc(140 + i * 130, 80 + (i % 2) * 30, 38, 0, Math.PI * 2);
+        ctx.arc(50 + i * 45, 30 + (i % 3) * 20, 1, 0, Math.PI * 2);
         ctx.fill();
     }
 }
@@ -82,7 +101,7 @@ function drawPlayer() {
     const y = gameState.playerY;
     ctx.save();
     ctx.translate(player.x + player.width / 2, y + player.height / 2);
-    const tilt = Math.sin(gameState.frame * 0.08) * (gameState.onGround ? 0 : 0.12);
+    const tilt = Math.sin(gameState.frame * 0.08) * (gameState.onGround ? 0 : 0.15);
     ctx.rotate(tilt);
     ctx.fillStyle = player.color;
     ctx.fillRect(-player.width / 2, -player.height / 2, player.width, player.height);
@@ -91,15 +110,15 @@ function drawPlayer() {
     ctx.restore();
 }
 
-function drawObstacles() {
-    gameState.obstacles.forEach(obs => {
-        const glow = ctx.createLinearGradient(obs.x, obs.y, obs.x + obs.width, obs.y + obs.height);
-        glow.addColorStop(0, "#ff7d7d");
-        glow.addColorStop(1, "#ff4040");
+function drawPlatforms() {
+    gameState.platforms.forEach(platform => {
+        const glow = ctx.createLinearGradient(platform.x, platform.y, platform.x + platform.width, platform.y + platform.height);
+        glow.addColorStop(0, "#5ba3f5");
+        glow.addColorStop(1, "#2e86de");
         ctx.fillStyle = glow;
-        ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
-        ctx.fillStyle = "rgba(255,255,255,0.18)";
-        ctx.fillRect(obs.x + 6, obs.y + 6, obs.width - 12, obs.height - 12);
+        ctx.fillRect(platform.x, platform.y, platform.width, platform.height);
+        ctx.fillStyle = "rgba(255,255,255,0.2)";
+        ctx.fillRect(platform.x + 4, platform.y + 4, platform.width - 8, platform.height - 8);
     });
 }
 
@@ -124,54 +143,48 @@ function update() {
     gameState.playerVY += player.gravity;
     gameState.playerY += gameState.playerVY;
 
-    if (gameState.playerY >= GAME_HEIGHT - 110) {
-        gameState.playerY = GAME_HEIGHT - 110;
-        gameState.playerVY = 0;
-        gameState.onGround = true;
-    } else {
-        gameState.onGround = false;
+    // Check platform collision
+    gameState.onGround = false;
+    for (const platform of gameState.platforms) {
+        if (gameState.playerVY >= 0 &&
+            gameState.playerY + player.height >= platform.y &&
+            gameState.playerY + player.height <= platform.y + platform.height + 10 &&
+            player.x + player.width > platform.x &&
+            player.x < platform.x + platform.width) {
+            gameState.playerY = platform.y - player.height;
+            gameState.playerVY = 0;
+            gameState.onGround = true;
+            gameState.currentPlatform = platform;
+            break;
+        }
     }
 
-    gameState.obstacles = gameState.obstacles.map(obs => {
-        obs.x -= 6 + gameState.speed * 2;
-        return obs;
-    }).filter(obs => obs.x + obs.width > -40);
+    // Move platforms
+    gameState.platforms = gameState.platforms.map(platform => {
+        platform.x -= 3 + gameState.speed;
+        return platform;
+    }).filter(platform => platform.x + platform.width > -50);
 
-    if (gameState.frame - gameState.lastSpawn > 90 - gameState.speed * 10) {
-        spawnObstacle();
-        gameState.lastSpawn = gameState.frame;
+    // Spawn new platforms
+    const lastPlatform = gameState.platforms[gameState.platforms.length - 1];
+    if (lastPlatform && lastPlatform.x + lastPlatform.width < GAME_WIDTH + 200) {
+        spawnPlatform();
     }
 
-    if (gameState.frame % 8 === 0) {
+    // Score and speed increase
+    if (gameState.frame % 10 === 0) {
         gameState.score += 1;
-        if (gameState.score % 100 === 0) {
-            gameState.speed = Math.min(6, gameState.speed + 0.15);
+        if (gameState.score % 200 === 0) {
+            gameState.speed = Math.min(2, gameState.speed + 0.1);
         }
     }
 
     scoreValue.textContent = gameState.score;
     speedValue.textContent = gameState.speed.toFixed(1);
 
-    checkCollisions();
-}
-
-function checkCollisions() {
-    const playerBox = {
-        x: player.x,
-        y: gameState.playerY,
-        width: player.width,
-        height: player.height,
-    };
-
-    for (const obs of gameState.obstacles) {
-        const collide = playerBox.x < obs.x + obs.width &&
-            playerBox.x + playerBox.width > obs.x &&
-            playerBox.y < obs.y + obs.height &&
-            playerBox.y + playerBox.height > obs.y;
-        if (collide) {
-            gameOver();
-            break;
-        }
+    // Check if player fell
+    if (gameState.playerY > GAME_HEIGHT) {
+        gameOver();
     }
 }
 
@@ -182,8 +195,8 @@ function gameOver() {
 
 function draw() {
     drawBackground();
+    drawPlatforms();
     drawPlayer();
-    drawObstacles();
     drawGameStatus();
 }
 
@@ -203,6 +216,22 @@ function jump() {
         gameState.onGround = false;
     }
 }
+
+window.addEventListener("keydown", (event) => {
+    if (event.code === "Space") {
+        event.preventDefault();
+        jump();
+    }
+});
+
+window.addEventListener("pointerdown", () => {
+    jump();
+});
+
+restartBtn.addEventListener("click", resetGame);
+
+resetGame();
+loop();
 
 window.addEventListener("keydown", (event) => {
     if (event.code === "Space") {
